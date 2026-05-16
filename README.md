@@ -1,18 +1,38 @@
 ﻿# Arduino LiDAR Theremin Prototype
 
-University multidisciplinary project report about the design of a digital instrument inspired by the Theremin.
+University multidisciplinary project report about the design of a digital musical instrument inspired by the Theremin. The prototype uses distance sensors to convert hand movements into control signals for sound parameters such as pitch and volume.
 
-## Overview
+This repository is a cleaned portfolio version containing the compiled report and the LaTeX source used to document the project.
 
-The project describes the conception of an electronic musical instrument based on:
+## Project Overview
 
-- Arduino microcontroller
-- LiDAR distance sensors
-- DAC output control
-- LCD / rotary encoder interface
-- 3D-printed and laser-cut physical enclosure
+The project explores the full design of an electronic instrument, from component selection and circuit design to software behavior, enclosure prototyping, and project-management analysis.
 
-The goal is to convert hand positions into control voltages for pitch and volume, inspired by the original Theremin principle.
+The prototype is based on:
+
+- Arduino microcontroller logic.
+- Two LiDAR distance sensors for hand-position detection.
+- I2C communication and sensor address management.
+- DAC output control for analog signal generation.
+- LCD screen and rotary encoder for user interaction.
+- 3D-printed and laser-cut enclosure design.
+
+## What The Prototype Does
+
+- Measures the user's hand distance with LiDAR sensors.
+- Converts distance values into control signals.
+- Uses DAC outputs to drive external audio/synthesizer behavior.
+- Provides a menu-based interface through an LCD and rotary encoder.
+- Integrates the electronics into a physical enclosure designed for usability.
+
+## Technical Highlights
+
+- Arduino/C++ programming principles: `setup()`, `loop()`, constants, global objects, and custom functions.
+- I2C bus usage with multiple components.
+- LiDAR initialization with separate sensor addresses to avoid I2C conflicts.
+- Signal conversion through internal and external DAC outputs.
+- Hardware prototyping with breadboard, protoboard, soldering, and enclosure integration.
+- Mechanical design decisions involving PLA, MDF, 3D printing, and laser cutting.
 
 ## Repository Contents
 
@@ -31,25 +51,20 @@ arduino-lidar-theremin-prototype/
 └── .gitignore
 ```
 
-## Highlights
-
-- Hardware architecture with Arduino and LiDAR sensors
-- I2C communication and sensor addressing
-- DAC-based voltage control
-- Menu and user-interface design
-- Mechanical design and enclosure prototyping
-- Project-management analysis
-
 ## Report
 
-The compiled report is available at:
+The compiled report is available at `docs/report.pdf`.
 
-`docs/report.pdf`
+The LaTeX source is available in `report-source/`. To rebuild the report, compile `report-source/main.tex` with a LaTeX distribution.
 
-The LaTeX source is available in:
+## Skills Demonstrated
 
-`report-source/`
+- Embedded systems reasoning.
+- Sensor integration and hardware communication.
+- Prototype documentation.
+- Technical writing in LaTeX.
+- Team-based engineering project workflow.
 
 ## Notes
 
-This repository is a cleaned portfolio version of the project. LaTeX build artifacts, temporary files, and archives are excluded.
+This repository focuses on the report and documentation of the prototype. LaTeX build artifacts, temporary files, and archives are excluded.
