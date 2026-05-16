@@ -1,0 +1,230 @@
+\begin{comment}
+\chapter{Résultats obtenus et discussion}
+
+Au terme de ce premier quadrimestre, nous avons réussi à atteindre plusieurs objectifs définis dans le cahier des charges, témoignant de la progression dans le développement de notre projet.
+Les avancées réalisées peuvent être résumées comme suit :
+
+\begin{itemize}
+    \item Configuration du prototype permettant de capter efficacement la distance grâce aux capteurs LiDARs. 
+    \item Détermination de la hauteur (pitch) et de la note correspondante à partir des données des LiDARs.
+    \item Génération des tensions de commande via deux DAC (un interne et un externe).
+    \item Intégration de deux capteurs LiDARs pour gérer deux paramètres indépendants simultanément.
+    \item Mise en place d'une interface analogique fonctionnelle permettant :
+    \begin{itemize}
+        \item Le réglage du volume.
+        \item Le choix du mode gaucher/droitier.
+        \item De moduler manuellement la distance maximale et minimale de chaque LiDAR. 
+    \end{itemize}
+\end{itemize}
+
+Toutefois, certains aspects du projet nécessitent encore d’être développés pour répondre pleinement au cahier des charges :
+
+\begin{itemize}
+    \item Implémenter des échelles de conversion ajustables (linéaire, logarithmique, etc.) pour moduler les données.
+    \item S'assurer de la précision des tensions de commande afin de respecter une tolérance stricte de 4 cents pour la hauteur des notes, en s'assurant des valeurs des constantes de la formule
+    \ref{eq:frequence}
+    \item Finaliser la conception d’un support physique organisé pour la sécurité et la solidité du prototype.
+    \item Mesurer le délai entre la détection par les capteurs et l'envoi des signaux de commande au synthétiseur.
+
+\end{itemize}
+
+\newpage
+
+En dehors des éléments non atteints du cahier des charges, certains points supplémentaires n'ont pas pu être réalisés et d'autres mériteraient des améliorations. Ces changements, bien que secondaires, pourraient enrichir le projet :
+
+\begin{itemize}
+    \item Optimisation de l'interface analogique:
+    \begin{itemize}
+        \item Le sous-menu 211 n'est pas nécessaire.
+        \item Ajuster la sensibilité de détection par pas de 1mm est fastidieux. Nous pourrions plutôt encoder la centaine, la dizaine et l'unité individuellement. Ou encore utiliser les LiDARs pour une vision plus spatiale de cette sensibilité.
+    \end{itemize}
+    \item Ajouter un bouton d'allumage.
+    \item Ajouter une tige lumineuse qui permet d'indiquer à l'utilisateur les mesures de façon visuelle pour qu’il voie la hauteur de ses mains. C’est-à-dire afficher la hauteur de la note (correspondance avec la position sur l’axe) et une échelle dynamique pour ajuster l’intensité ou d'autres aspects. 
+    \item Ajouter un système de sauvegarde des options entre plusieurs allumages
+    \item Ajouter des fonctionnalités optionnelles, telles que :
+    \begin{itemize}
+        \item L’ajout d’une sortie MIDI pour le synthétiseur permet une communication numérique avec d’autres instruments ou logiciels, facilitant ainsi le contrôle précis des paramètres tels que la hauteur, le volume et l'expression musicale.
+        \item Permettre au système de mesurer le délai en temps réel et en informer l’utilisateur.
+        \item La création d'un looper qui permet d'enregistrer des séquences musicales en boucle et de les superposer, offrant ainsi une flexibilité accrue pour l'expérimentation sonore et la composition en temps réel.
+    \end{itemize}
+\end{itemize}
+
+En conclusion, le travail réalisé jusqu’à présent a permis de franchir des étapes importantes dans le développement du prototype. Malgré les défis restants, les bases établies nous donnent une direction claire pour aborder le prochain quadrimestre avec efficacité et ambition, afin de mener le projet à terme conformément aux attentes.
+\end{comment}
+
+\chapter{Tests, valeurs expérimentales et optimisation}
+Dans cette partie du rapport, nous présentons les tests réalisés pour évaluer notre prototype. Nous nous sommes d’abord intéressés au délai de réponse du système afin de garantir une interaction fluide, puis à la stabilisation des mesures reçues, les capteurs pouvant être sensibles aux variations brusques et aux artefacts de mesure. Les délais ont notamment été mesurés à l’aide de la fonction \textit{millis()} propre à l’Arduino, qui permet d’obtenir le temps écoulé en millisecondes depuis le démarrage du programme. En calculant la différence entre les valeurs de \textit{millis()} à deux instants distincts, il est ainsi possible de déterminer précisément la durée d’un événement et d’estimer le délai de traitement du système. Par ailleurs, un oscilloscope a été utilisé pour mesurer les décalages temporels entre deux signaux électriques, notamment entre l’émission d’une commande par l’Arduino et la réponse du \textit{DAC}, permettant ainsi une validation plus précise des délais observés. Enfin, nous avons recherché la relation entre la tension et la fréquence émise par le synthétiseur expérimentalement afin d'afficher la bonne note jouée.
+
+\section{Évaluation du délai}
+
+
+\subsection{DAC externe}
+Pour mesurer le délai de traitement du \textit{DAC}, nous avons utilisé un oscilloscope dont les sondes ont été branchées de manière à capturer les instants clés du processus. Les masses des deux sondes ont été reliées au \textit{GND} de l'Arduino afin d'assurer une référence commune.
+
+La première sonde a été connectée à une broche arbitraire de l’Arduino, utilisée pour générer un signal de référence indiquant l’instant précis où l’Arduino envoie une commande d’écriture au \textit{DAC}. Cette broche a permis d’identifier le début du traitement du signal par le \textit{DAC}. La seconde sonde a été branchée à la sortie \textit{Vout} du \textit{DAC} externe, afin d'observer le moment où celui-ci génère le signal analogique en réponse aux données reçues.
+
+La mesure du délai a été réalisée en observant le décalage temporel entre ces deux signaux sur l’oscilloscope. En particulier, nous avons mesuré l’intervalle entre le moment où la broche de référence de l’Arduino émet un signal et l’instant où la sortie \textit{Vout} du \textit{DAC} génère une tension correspondant à la donnée traitée. Cette méthode nous a permis d’évaluer avec précision le temps de traitement du \textit{DAC} et son impact sur la réactivité du système.
+Le protocole \textit{I2C} utilisé par le \textit{DAC MCP4725} supporte des fréquences allant jusqu'à 3,4 MHz. Sur notre \textit{Arduino R4 Minima}, la communication \textit{I2C} est initialement configurée en \textit{Fast Mode} à 400 kHz.  
+
+Dans un premier temps, nous avons testé l’augmentation de cette fréquence en ajoutant la commande \textit{Wire.setClock(400000)} dans le code du \textit{DAC}. Cette modification a permis de réduire le délai de réponse du système, passant de 250~\textmu s à 75~\textmu s.  
+
+Bien que la fréquence puisse être augmentée au-delà de 400~kHz, nous avons constaté que cela n’apportait plus d’amélioration significative sur le délai mesuré. Les gains en performance devenant négligeables, nous avons donc décidé de conserver la communication en \textit{Fast Mode} (400~kHz), garantissant ainsi une transmission stable et fiable.  
+
+Après l’application de cette optimisation, l’oscilloscope a confirmé un délai stabilisé à 75~\textmu s.
+
+\subsection{temps de la fonction \textit{loop()}}
+
+La boucle normale, intégrant toutes les fonctionnalités, présente un temps de cycle compris entre 112 et 145~ms, avec une stabilisation autour de 123~ms. Afin d’évaluer l’influence des différents modules, plusieurs tests ont été réalisés en isolant certaines parties du programme.
+
+\noindent \textbf{--- Temps d’exécution sans certains composants ---}
+
+\textit{Boucle sans LiDAR} : 38~ms  
+
+\textit{Boucle avec uniquement l’affichage texte} : 38~ms  
+
+\textit{Boucle avec condition d'écriture uniquement} : <1~ms  
+
+\noindent \textbf{--- Temps d’affichage sur l’écran LCD ---}
+
+\textit{Écriture d'un caractère} : 1,2~ms  
+
+\textit{Écriture de 2 caractère} : 2-3~ms  
+
+\textit{Écriture de 2 caractères lourds} : 3-4~ms  
+
+\textit{Écriture de 10 caractère lourd} : 16~ms  
+
+\textit{Écriture de 10 caractère léger} : 13-14~ms  
+
+\textit{Écriture de 20 caractères légers avec mouvement du curseur} : 30~ms    
+
+\textit{Déplacement du curseur seul} : 2-3~ms  
+
+\noindent \textbf{--- Temps d’exécution de certaines fonctions spécifiques ---}
+
+\textit{Effacement de l’écran (\textit{lcd.clear()})} : 21~ms  
+
+\textit{Condition de menu (via le rotary encoder)} : <1~ms  
+
+\noindent \textbf{--- Temps d’exécution lié aux capteurs LiDAR ---}
+
+\textit{Boucle avec uniquement les mesures LiDAR} : 75-80~ms  
+
+\textit{Si les capteurs ne détectent aucun obstacle} : 45~ms  
+
+Ces mesures mettent en évidence l'impact significatif des capteurs LiDAR sur le temps de traitement, ainsi que le coût élevé des opérations d'affichage sur l'écran LCD, notamment lorsqu’un grand nombre de caractères est mis à jour.
+
+
+
+\section{Stabilisation des mesures}
+Lors des premiers tests, nous avons constaté que les valeurs de pitch affichées sur l’écran variaient de manière excessive, entraînant une instabilité dans la note produite. Cette fluctuation impactait directement la justesse musicale et rendait le contrôle du synthétiseur imprécis.
+
+Nous avons émis l’hypothèse que ces variations étaient dues à une trop grande sensibilité aux micro-mouvements des mains. Les LiDARs VL53L0X, bien qu’offrant une grande précision, peuvent être influencés par des artefacts tels que des réflexions parasites, des vibrations naturelles de l’utilisateur ou encore des erreurs de mesure ponctuelles. Ces perturbations généraient des changements brusques dans les valeurs mesurées, ce qui se traduisait par une instabilité sonore notable.
+
+Pour assurer un lissage efficace des mesures de distance fournies par les capteurs \textit{LiDAR}, plusieurs paramètres sont définis dans le programme. Tout d'abord, \texttt{\WINDOW\_SIZE } définit la taille de la fenêtre du filtre, contrôlant ainsi le nombre de valeurs de distance stockées pour le lissage. Une valeur plus élevée permet un lissage plus important, mais introduit un retard dans la réponse du système. Ensuite, le tableau \texttt{distanceBuffer[WINDOW\_SIZE] = \{0\};} est utilisé comme mémoire tampon circulaire pour stocker les \texttt{WINDOW\_SIZE} dernières mesures de distance. Ce tableau permet de calculer une moyenne glissante afin de stabiliser les variations rapides des lectures du \textit{LiDAR}. L'indice \texttt{bufferIndex = 0;} suit la position actuelle dans le tableau où la prochaine mesure de distance sera stockée. Il est incrémenté de manière circulaire, ce qui permet d’écraser les valeurs les plus anciennes lorsque le tableau est plein. Enfin, la variable \texttt{bufferFull = false;} est un indicateur signalant si le tableau \texttt{distanceBuffer} est entièrement rempli. Cet indicateur est essentiel pour éviter des erreurs dans le calcul de la moyenne, garantissant ainsi qu'il y a suffisamment de données avant de commencer le lissage. Ces paramètres sont cruciaux pour stabiliser les distances mesurées par le \textit{LiDAR} et éviter les fluctuations excessives des valeurs affichées ou utilisées dans le traitement du signal.
+Cette fonction se trouve dans le fichier \texttt{Menu.ino} du dépot Gitlab. 
+
+\begin{comment}
+\begin{lstlisting}[caption={Fonction \textit{smoothDistance()} permettant de stabilisation de la mesure}, label={lst:smtdist}]
+#define WINDOW_SIZE 10              
+int distanceBuffer[WINDOW_SIZE] = {0};  
+int bufferIndex = 0;                    
+bool bufferFull = false;               
+
+int smoothDistance(int newDistance) {
+  if (newDistance == -1) {
+      return (bufferIndex == 0) ? distanceBuffer[WINDOW_SIZE-1] : distanceBuffer[bufferIndex-1];
+  }
+  distanceBuffer[bufferIndex] = newDistance;
+  bufferIndex = (bufferIndex + 1) % WINDOW_SIZE;
+  
+  if (bufferIndex == 0) bufferFull = true;
+
+  int sum = 0, count = 0;
+  for (int i = 0; i < WINDOW_SIZE; i++) {
+      if (distanceBuffer[i] > 0) { 
+          sum += distanceBuffer[i];
+          count++;
+      }
+  }
+  return (count > 0) ? (sum / count) : 0;
+}
+int distance(Adafruit_VL53L0X &lidar, int offset) {...
+}
+void setup() {...
+}
+void loop() {
+    distanceDroit = smoothDistance(distance(lidarDroit, OFFSET_DROIT));
+    distanceGauche = smoothDistance(distance(lidarGauche, OFFSET_GAUCHE));
+}
+\end{lstlisting}
+\end{comment}
+\section{Précision et justesse des notes produites}
+\label{sect:précision note}
+
+\subsection{Introduction}
+
+Afin d'afficher en temps réel la note jouée sur l'écran, il est nécessaire d'établir la correspondance entre la tension envoyée au synthétiseur et la note produite. Étant donné qu'il fonctionne en 1 V/octave \cite{BehringerCrave}, cette relation suit une croissance exponentielle de base 2 :
+
+\begin{equation}
+\label{eq:frequ}
+    f = f_0 \times 2^{V}
+\end{equation}
+
+où :
+\begin{itemize}
+    \item $f$ est la fréquence de la note jouée,
+    \item $f_0$ est une fréquence de référence propre au synthétiseur,
+    \item $V$ est la tension (en volts) transmise par le DAC au synthétiseur,
+\end{itemize}
+
+\subsection{Détermination des paramètres clés}
+Avant de commencer à déterminer ces différents paramètres, il est crucial de définir les conditions d'utilisation du synthétiseur. Sans un état par défaut, les valeurs des constantes peuvent varier, entraînant un décalage entre les notes affichées et celles réellement jouées. L'état par défaut retenu est celui défini dans la vidéo d'utilisation du synthétiseur fournie dans le cadre de ce projet.
+
+Deux aspects doivent être étudiés pour assurer une conversion fiable via la formule ci-dessus :
+\begin{itemize}
+    \item Détermination de $f_0$.
+    \item Validation de la tension transmise au synthétiseur.
+\end{itemize}
+
+Il est essentiel de s’assurer que la tension réellement reçue par le synthétiseur correspond à celle envoyée. Toute atténuation causée par la résistance des câbles ou par l’entrée du synthétiseur peut altérer la note produite et donc fausser notre affichage.
+
+Deux approches ont été envisagées :
+
+\subsubsection{Approche 1 : Utilisation de la tension réellement reçue par le synthétiseur}
+La tension est mesurée à l’aide d’un oscilloscope, avec une résistance en série sur l’entrée du synthétiseur.
+
+En appliquant la loi du diviseur de tension, l’impédance d’entrée du synthétiseur peut être estimée.
+
+La tension mesurée est alors intégrée dans la formule de conversion, en conservant une base 2 pour l’exponentielle.
+
+\subsubsection{Approche 2 : Utilisation de la tension supposée envoyée au synthétiseur}
+Plutôt que de mesurer systématiquement la tension reçue, on suppose que la tension envoyée réellement est proportionnelle à la tension théorique.
+
+Cela implique l'ajout d'un coefficient k qui quantifie les pertes de tension et qui peut s'implémenter en modifiant la base de l'exponentielle.
+
+Cette approche est privilégiée car elle réduit le nombre de calculs nécessaires pour obtenir la formule de conversion directe, évitant ainsi la détermination explicite de la tension réelle et l’utilisation de diviseurs de tension.
+
+Un avantage supplémentaire est que la détermination de cette base modifiée peut être réalisée en même temps que celle de $f_0$. Ainsi, cette seconde approche a été choisie.
+
+\subsection{Protocole Expérimental}
+
+\subsubsection{Mesure des fréquences de notes produites}
+Une tension de commande est envoyée au synthétiseur via notre prototype.
+La fréquence de la note jouée est ensuite reçue par l'ordinateur via la sortie du synthétiseur, puis analysée à l'aide du logiciel \textit{Sonic Visualiser} afin de déterminer la fréquence fondamentale à partir du spectrogramme.
+
+\subsubsection{Construction du modèle exponentiel}
+On établit un graphique de la fréquence des notes en fonction de la tension supposée envoyée. À partir de ce graphe, la base de l’exponentielle et $f_0$ sont déterminés grâce à l’outil \textit{courbe de tendance} d’Excel.
+\subsection{Résultats Expérimentaux}
+Le graphique \ref{trendy courbe} présente les mesures de fréquence obtenues pour les différentes tensions théoriques testées.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\textwidth]{Pictures/tableaux/Mesure fréquence_cropped.pdf}
+    \caption{Graphique de la fréquence en fonction de la tension, accompagné de la courbe de tendance}
+    \label{trendy courbe}  
+\end{figure}
+
+L'équation de la courbe de tendance affichée est directement utilisée dans le code pour convertir la tension théorique appliquée en note jouée par le synthétiseur. Construite par approximation des moindres carrés, elle est optimisée pour correspondre au mieux à notre situation. De plus, le coefficient de détermination de cette courbe, extrêmement proche de 1, garantit la fiabilité de cette formule pour l'affichage de la note jouée et confirme l'hypothèse de proportionnalité de la perte en tension.
+
+En effet, cette hypothèse introduit un facteur multiplicatif appliqué à $V$ \eqref{eq:frequ}, modifiant légèrement la base de l'exponentielle. Or, la courbe de tendance obtenue présente une exponentielle dont la base est légèrement inférieure à 2. Le fait que le coefficient R² soit très proche de 1 permet de rejeter l'hypothèse selon laquelle cet écart serait uniquement dû à des erreurs de mesure et soutient l'hypothèse d'une perte de tension linéaire.
+

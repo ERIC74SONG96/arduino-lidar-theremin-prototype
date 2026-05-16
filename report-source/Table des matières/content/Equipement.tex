@@ -1,0 +1,236 @@
+\chapter{Présentation de l'équipement} \label{ch:equipement}
+%CHAPITRE note et synthé?
+
+Cette section a pour but de présenter et définir les appareils essentiels au développement de la plupart des fonctionnalités du prototype comme la détection de la position des mains, la génération de tensions de commande, la conversion d'un signal numérique en signal analogique, etc. Cette vue d'ensemble des technologies exploitées, l'Arduino, les LiDARs et les DACs (Digital-to-analog converter), est essentielle pour se rendre compte dans quelle mesure chacun d'entre eux peut s'intégrer à la conception d'un instrument électronique et, par conséquent, à celle du thérémine.
+
+
+
+
+
+\section{Arduino} 
+\label{sect:Arduino}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=100mm]{Pictures/Arduino.png}
+\caption{Vue de dessus du microcontrôleur Arduino Uno R4 Minima
+\label{arduino}}
+\end{figure} 
+
+L'Arduino est une plateforme de prototypage électronique Open-source largement utilisée pour les développements de projets interactifs. Elle est composée d'une carte programmable contenant un microcontrôleur et d'un environnement de développement intégré (IDE) permettant d'écrire, de compiler et de téléverser un programme facilement. \cite{cameronArduinoAppliedComprehensive2019}. 
+
+Le modèle utilisé, dans le cadre de notre projet, est l'Arduino Uno R4 Minima, il s'agit de la dernière version de la gamme Uno. Bien qu'imposé par le cadre administratif de notre projet, il constitue certainement une des meilleures options disponibles sur le marché. Ce modèle offre des améliorations significatives par rapport à ses prédécesseurs.
+En plus d'une puissance de calcul accrue et d'une mémoire étendue, le R4 Minima possède un DAC intégré, composant indispensable dans le domaine de la musique électronique. (Plus d'explications concernant le DAC dans la partie \ref{sect:DAC})\newline
+
+L'Arduino possède plusieurs modes de communication (c.f. \ref{tableau_arduino}), cependant, seul le protocole de communication I2C nous intéresse dans ce projet.
+
+L’I2C (Inter-Integrated Circuit) est un protocole de communication série largement utilisé en électronique pour permettre l’échange de données entre un microcontrôleur et divers périphériques via un bus à deux fils. Il repose sur deux lignes de communication :
+\begin{itemize}
+    \item SDA (Serial Data Line), utilisée pour la transmission des données.
+    \item SCL (Serial Clock Line), qui synchronise les échanges.
+\end{itemize}
+
+Ce protocole est particulièrement adapté aux circuits électroniques embarqués, car il permet de connecter plusieurs composants en minimisant le nombre de connexions physiques. Un système d'adresse permet de différencier chaque composant auprès de l'Arduino.
+Toutefois, cette simplicité a un prix sur la vitesse de transmission de données. Ce protocole de communication est plus lent que d'autres, comme par exemple le protocole SPI (Serial Peripheral Interface). Concernant notre appareil, la perte de vitesse étant raisonnable, le protocole I2C est utilisé dans notre projet pour assurer la communication entre l’Arduino et plusieurs modules tels que les capteurs LiDAR, l’écran LCD et le DAC externe.
+
+
+Les informations techniques principales de l'Arduino ont été regroupées dans le tableau (c.f. \ref{tableau_arduino}). 
+%L'ensemble des informations concernant l'Arduino Uno R4 Minima sont disponibles à  \cite{}
+%le link ici doit faire refernece a quoi? (alen)
+
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=100mm]{Pictures/tableaux/Tableau_arduino.pdf}
+\caption{Tableau regroupant les informations techniques principales de l'Arduino Uno R4 Minima
+source : (\cite{ArduinoR4Minima})
+\label{tableau_arduino}}
+\end{figure} 
+
+
+
+\section{LiDAR} \label{sect:lidars}
+Le LiDAR (Light Detection and Ranging) est une technologie basée sur le concept du Time of Flight (ToF). Le ToF est un principe de mesure qui repose sur le calcul du temps de trajet d'une onde entre son émission et sa réception après réflexion. Cette onde peut être de nature électromagnétique ou acoustique. On retrouve cette technologie sous différentes formes, telles que les caméras ToF, les radars, sonars et les LiDARs.
+
+Le LiDAR se distingue par l'utilisation de lasers infrarouges, offrant une grande précision de mesure.
+
+Pour répondre aux exigences de notre projet (c.f. \ref{ch:intro}), nous avons sélectionné des LiDARs aux critères suivants :
+
+\begin{itemize}
+    \item Un protocole de communication I2C (c.f. \ref{sect:Arduino}).
+    \item Une bonne précision et une portée de détection assez grande (c.f. \ref{tableau_LiDAR}).
+    \item Une faible tension de fonctionnement de maximum 5V.
+    %\item Une fréquence d’image située entre 1 et 1000 Hz.
+    \item Un coût adapté au budget total du prototype.
+\end{itemize}
+
+Nous avons d’abord envisagé le TF-Luna, un capteur largement utilisé dans les projets embarqués grâce à sa documentation abondante, sa robustesse et sa fiabilité. Il offre une grande portée de mesure et fonctionne efficacement en environnements lumineux variés. 
+Cependant, certaines de ses caractéristiques, bien que performantes, ne sont pas adaptées à notre application. Par exemple, sa plage de mesure va jusqu’à 8 mètres, alors que nous nous intéressons uniquement à une distance maximale ne dépassant pas 2 mètres. Sa résolution de 1 cm est trop grossière pour mesurer efficacement les variations de positions des mains de l'utilisateur. 
+De plus, comme il s'agit d'un produit de qualité avec de bonnes finitions, son prix est supérieur à d'autres alternatives plus adaptées à nos besoins.\newline
+
+Nous avons finalement opté pour le VL53L0X, un capteur plus compact, moins coûteux et d'une unité de mesure millimétrique, bien que sa portée soit légèrement inférieure. 
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.75\linewidth, height=6.5cm]{Pictures/VL53L0X.pdf}
+        \caption{Le VL53L0X de chez AZ-Delivery}
+        \label{fig:image_VL53L0X}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.95\linewidth, height=6.8cm]{Pictures/Pict_TF-Luna-rogné.pdf}
+        \caption{Le TF-Luna de chez BeneWake}
+        \label{fig:Pict_TF-Luna}
+    \end{subfigure}
+    \caption{Aperçu du VL53L0X (gauche) et du TF-Luna (droite)}
+    \label{fig:image2}
+\end{figure}
+
+\newpage
+Ce modèle correspond mieux à nos exigences pour plusieurs raisons. Sa résolution millimétrique permet d'améliorer la subtilité du jeu, son format compact facilite son implémentation au sein de notre prototype, et son coût plus faible nous permet plus de libertés concernant l'achat d'autres composants. 
+Le tableau ci-dessous compare les caractéristiques techniques du TF-Luna et du VL53L0X, mettant en évidence leurs différences et justifiant notre choix (c.f. \ref{tableau_LiDAR})
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=130mm]{Pictures/tableaux/Tableau_LiDAR.pdf}
+\caption{Tableau regroupant les informations techniques importantes du VL53L0X et TF-Luna
+\label{tableau_LiDAR}}
+\end{figure} 
+
+\newpage
+\section{DAC} \label{sect:DAC}
+Un DAC (Digital-to-Analog Converter) est un circuit électronique dont la fonction est de convertir une grandeur numérique (par exemple un code binaire) en une grandeur analogique, comme expliqué dans \cite{farzinEssentialsArduinoBoards2023} et \cite{stoletElectronicMusicInteractive2009}.  Des informations relatives au DAC et à son utilisation sont disponibles dans \cite{youngbloodHowUseArduinos2015}.
+
+Le DAC est omniprésent en ingénierie, tous les appareils possédant des haut-parleurs nécessitent l'utilisation de DAC, leur permettant de convertir un signal audio numérique en signal audio analogique audible. Mais le DAC n'est pas exclusif au domaine de l'audio. La transmission de signal radio, par le biais d'une antenne, le contrôle de moteurs industriels ou de bras robotiques ou même dans des systèmes embarqués tels que l'ABS\footnote{"Antilock Braking System" est un système qui permet d'éviter que les roues de se bloquer lors d'un freinage}, présent dans les voitures modernes, font appel aux DACs. Cette diversité d’applications illustre leur importance capitale en ingénierie.
+
+Le succès des DACs repose sur leur capacité à manipuler des signaux continus (analogiques), qui offrent une précision supérieure par rapport aux signaux discrets (numériques).
+En effet, un ordinateur n'est pas capable de stocker toutes les informations d'un signal analogique, car cela nécessiterait de stocker une infinité de données. À la place, l'ordinateur stocke une approximation par palier de ce signal et nécessite un DAC venant lisser cette approximation et restituer un signal continu.\newline
+
+Il existe une large gamme de DACs, allant du petit composant à quelques euros, à des systèmes professionnels bien plus imposants pouvant dépasser le millier d'euros. Dans le cadre de notre projet, nous avons privilégié un DAC compact, économique et facile à intégrer. Un des critères recherchés était la possibilité de communiquer en I2C avec l'Arduino, facilitant les branchements avec celui-ci. Un autre critère important était la résolution du DAC ; une trop faible résolution réduirait le nombre de fréquences exploitables et altérerait la qualité du rendu sonore.
+
+Notre instrument doit gérer 2 signaux, un pour la fréquence de la note et l'autre pour le volume de celle-ci. Un DAC bon marché ne peut traiter qu'un signal à la fois, allongeant donc le temps de traitement du signal complet (fréquence + volume). Dans bon nombre d'applications, cela ne pose pas de problème, mais dans les projets nécessitant un traitement de signal en temps réel, l'utilisation d'un seul DAC pour gérer plusieurs signaux crée des latences et rend l'appareil inutilisable.
+
+Notre prototype possède donc deux DACs : l’un intégré dans l’Arduino lui-même, l’autre, externe, connecté à celui-ci en I2C. 
+Le DAC interne est de qualité suffisante, offrant une bonne résolution de 12-bits.
+Ces caractéristiques techniques sont regroupées dans le tableau ci-dessous (c.f. \ref{tableau_DAC}).
+Pour le DAC externe, le choix s'est avéré assez direct en raison de la popularité d'un modèle en particulier, qui en plus de sa notoriété, s'avère être parfaitement adapté à nos exigences. 
+Il s'agit du MCP4725 de chez Adafruit (c.f. \ref{photo DAC}), présentant une résolution de 12-bits, permettant de générer $2^{12}$ niveaux de tension distincts pour une modulation fine du signal audio. 
+Les MCP4728 et PCF8591 ont été envisagés pour leur prix attractif et leurs caractéristiques répondant aux exigences du projet. Cependant, le MCP4728 a été écarté car il offrait plus de canaux que nécessaire, tandis que le PCF8591 a été rejeté en raison de sa faible résolution.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=100mm]{Pictures/imageDAC.pdf}
+\caption{Photo du DAC MCP4725 de chez Adafruit
+\label{photo DAC}}
+\end{figure} 
+
+Ensemble, le MCP4725 et le DAC interne de l'Arduino génèrent les tensions de commande envoyées au synthétiseur pour créer le son souhaité.
+Un tableau regroupe les principales caractéristiques techniques des différents DACs utilisés ou envisagés pour le prototype. (c.f. \ref{tableau_DAC}).
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=150mm]{Pictures/tableaux/Tableau_CAD.pdf}
+\caption{Tableau comparatif entre plusieurs DACs dont celui intégré à l'Arduino
+\label{tableau_DAC}}
+\end{figure} 
+
+\section{Écran} \label{sect:Ecran}
+
+Notre instrument est équipé d'un écran, permettant ainsi l'affichage d'informations utiles, comme la fréquence de la note jouée ou encore le volume de l'appareil. Il sert aussi à afficher un menu d'options, permettant une interaction ergonomique avec l'utilisateur.
+
+Dans les systèmes embarqués comme notre thérémine, nous retrouvons deux technologies d'écran, les écrans OLED et LCD.
+
+OLED est un acronyme pour "Organic Light Emiting Diode". La partie "Light-Emitting Diode" indique que chaque pixel fonctionne comme une source de lumière autonome. 
+Cette indépendance entre pixels permet un affichage de meilleure qualité et plus modulable.
+
+A côté, nous retrouvons les écrans LCD. Le terme LCD vient du nom anglais "Liquid Crystal Display". 
+Cette catégorie d'écran utilise des cristaux liquides leur permettant de moduler un rétroéclairage afin d'afficher un rendu sur l'écran. Les avantages de cette technologie résident dans son faible coût, ainsi que sa simplicité de manipulation, beaucoup moins sophistiquée que pour les écrans OLED. 
+
+Dans notre cas, seul du texte ainsi que quelques caractères spéciaux doivent pouvoir être affichés. La qualité de l'image ne fait donc pas partie de nos critères, ce qui rend la technologie LCD plus attirante que l'OLED. L'aspect décisif, qui nous a fait choisir de partir sur un écran LCD, est la différence de prix notable, rendant le LCD bien plus abordable.
+
+Après avoir choisi la technologie, nous avions encore plusieurs critères de recherche, comme la quantité de caractères affichables ainsi que le mode de communication avec l'Arduino.
+L'écran LCD de la marque YOOMILE (c.f. \ref{pict:ecran}), d'une dimension de 20x4 (20 pixels par ligne, 4 lignes), équipé d'une communication I2C, nous a semblé être la meilleure option.                     
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=80mm]{Pictures/ecran-projet.png}
+\caption{Ecran LCD 20x4 de la marque YOOMILE accompagné de son module I2C
+\label{pict:ecran}}
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=90mm]{Pictures/tableaux/Tableau_ecran.pdf}
+\caption{Tableau regroupant les informations techniques importantes du Yoomile LCD
+\label{pict:tableau_Ecran}}
+\end{figure}
+
+\newpage
+
+\section{Encodeur rotatif} 
+\label{sect:Encodeur rotatif}
+
+Comme introduit brièvement dans la section précédente, une interaction avec un menu d'options est réalisée dans l'utilisation de notre prototype. 
+Pour ce faire, nous avons besoin d'un bouton respectant plusieurs caractéristiques. Nous devons supporter la navigation au sein des menus, l'encodage de valeurs et aussi la sélection d'options. Un type de bouton est capable de délivrer toutes ces caractéristiques, il s'agit de l'encodeur rotatif. Des informations détaillées sur son fonctionnement sont disponibles dans \cite{valensRotaryEncodersSingle2019}.
+
+
+Une large panoplie d'encodeurs rotatifs est présente sur le marché, mais le choix s'est rapidement porté sur le WPI435 (c.f \ref{pict:encodeur rotatif}), par son accessibilité en magasin à un prix abordable.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=70mm]{Pictures/encodeur.jpg}
+\caption{Le WPI435 de chez Whadda 
+\label{pict:encodeur rotatif}}
+\end{figure}
+\begin{comment}
+Notre encodeur possède 5 pins, 2 gérant l'alimentation et la masse et 3 autres pins que sont SW (Switch), DT (Data) et CLK (Clock) servant
+à la transmission d'informations liées au statut du bouton.
+L'Arduino interroge périodiquement l'encodeur pour connaître son état et donc détecter soit une rotation, soit une sélection.
+Pour la rotation, 2 signaux numériques carrés sont envoyés avec un décalage de 90°, ont dit alors qu'ils sont en quadrature. Cela permet d'une part de connaître la position de l'encodeur, mais aussi le sens de la rotation effectuée. Comme illustré sur le schéma \ref{pict:encodeur rotatif fonctionnement}, le sens de rotation est déterminé en regardant l'ordre de changement d'état entre les 2 pins. A l'aide de cette information, l'Arduino peut connaître la position de l'encodeur en incrémentant/décrémentant un entier stocké dans sa mémoire.
+Pour la sélection, le pin SW (Switch) est interrogé de la même manière que DT et CLK, mais cette fois-ci, la réponse reçue est soit HIGH (non préssé) soit LOW (préssé). 
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=150mm]{Pictures/encodeur-rotatif-fonctionnement.pdf}
+\caption{Explication du fonctionnement d'un encodeur rotatif, utilisant 2 signaux en quadrature
+\label{pict:encodeur rotatif fonctionnement}}
+\end{figure} 
+\end{comment}
+
+
+\section{Adaptateur Mono-Jack} 
+\label{sect: Mono-jack}
+
+La communication avec le synthétiseur n'étant possible qu'à l'aide de câble Mono-Jack, nous avons naturellement besoin de 2 adaptateurs Mono-Jack, afin de permettre aux DACs de transmettre leurs signaux au synthétiseur. 
+
+Le modèle choisi est le CJMCU-TRRS (c.f. \ref{pict:mono-Jack}) pour son ergonomie.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=40mm]{Pictures/monojack.pdf}
+\caption{Adaptateur Mono-Jack permettant la communication avec le synthétiseur
+\label{pict:mono-Jack}}
+\end{figure} 
+
+
+\section{Synthétiseur}
+\label{sect:synthé}
+
+Dans le cadre de ce projet, l'utilisation d'un synthétiseur est nécessaire pour générer du son. Celui-ci nous a été mis à disposition, ce qui nous a permis d'éviter des frais supplémentaires. Le cahier des charges impose l'utilisation du \textit{Behringer Crave} (présenté à la figure \ref{fig:synthé}), un synthétiseur fonctionnant grâce à des tensions de commande.
+
+Pour produire un son avec ce dernier, deux tensions d'entrée doivent être fournies. La première, connectée au patch point \textit{OSC CV}, détermine la fréquence du signal émis par le synthétiseur. La relation entre cette tension et la fréquence obtenue suit une loi qui sera déterminée expérimentalement dans la section \ref{sect:précision note}.
+
+En parallèle, une seconde tension, appliquée au patch point \textit{VCA CV}, contrôle l’intensité sonore via l’amplificateur commandé en tension. Cette tension ajuste l’amplitude du signal généré, influençant ainsi directement le volume perçu.
+
+Ces deux paramètres, la hauteur (pitch) et l’intensité (volume), définissent ensemble la note produite par le synthétiseur.
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/behringer-crave.pdf}
+    \caption{Synthétiseur Behringer-Crave}
+    \label{fig:synthé}
+\end{figure}

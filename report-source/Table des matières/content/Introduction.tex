@@ -1,0 +1,25 @@
+\chapter{Introduction} \label{ch:intro}
+
+Les instruments électroniques ont transformé la musique, notamment avec l’apparition du synthétiseur. Avant cela, en 1920, Léon Theremin inventait le thérémine, un instrument basé sur la détection sans contact de la position des mains, à l'aide de l'effet capacitif du corps humain, pour contrôler la hauteur et l’intensité du son.\newline
+
+Ce projet vise à concevoir un instrument inspiré du thérémine, utilisant des capteurs de distance LiDAR et un microcontrôleur Arduino pour mesurer la position des mains et générer des signaux de commande envoyés à un synthétiseur externe.\newline
+L’objectif est de développer un prototype fonctionnel combinant \textit{précision des capteurs}, \textit{traitement efficace des données} et \textit{conception physique optimisée}. Les principaux défis concernent la \textit{détection des distances}, la \textit{conversion des mesures en signaux audio exploitables} et l’\textit{ergonomie du boîtier}.\newline
+
+Ce rapport présente l’équipement utilisé, le fonctionnement du prototype, les méthodes informatiques employées, la conception physique, ainsi que l’analyse des performances et des améliorations possibles. Un dernier chapitre est consacré à la gestion de projet, intégrant une analyse SWOT, essentielle pour évaluer les forces, faiblesses, opportunités et menaces rencontrées tout au long du développement.\newline
+
+Plus précisément, il nous est demandé de :
+\begin{itemize}
+  \item {Créer un système sur base d’un micro-contrôleur type Arduino permettant de détecter la position d’une main sur un axe au moyen de capteurs de distance (LiDAR).} 
+  \item {Déterminer les caractéristiques du LiDAR afin de définir une longueur appropriée pour l’axe.} 
+  \item {Déduire, à partir de la position des mains de l’utilisateur, les paramètres nécessaires au synthétiseur pour jouer les notes : la hauteur de la note et son intensité.} 
+  \item {Associer, d'une part, un premier LiDAR à la hauteur de la note et, d'autre part, un second LiDAR à l'intensité de la note.} 
+  \item {Proposer plusieurs échelles (linéaire, logarithmique, etc) facilement réglables par l’utilisateur, pour convertir la position en hauteur/intensité.} 
+  \item {Utiliser les paramètres de volume et de fréquence de la note pour produire des signaux de contrôle sous forme de tensions de commande, comprises entre 0 et +5V, qui seront alors envoyés au synthétiseur pour qu’il génère un son correspondant à la hauteur mesurée, à un volume défini par l’intensité mesurée.} 
+  \item {Définir la tension de commande qui contrôle la hauteur avec une grande précision, pour faire en sorte que la note produite ne s’éloigne pas plus de 4 cents de la valeur nominale, ceci afin de préserver la qualité sonore.}
+  \item {Créer un support physique, muni d'une interface analogique et contenant tout l'équipement, afin d'assurer la solidité, l'ergonomie et la sécurité du prototype}
+  \item {Mesurer précisément le délai (lag) entre le traitement des données de détection par le micro-contrôleur et l’envoi des signaux de contrôle au synthétiseur.}
+  \item {Allouer un budget plafond d'une valeur de 100€ pour l'achat de matériel.}
+\end{itemize} 
+
+
+

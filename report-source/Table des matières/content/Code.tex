@@ -1,0 +1,302 @@
+\chapter{Codes} \label{ch:Code}
+
+Dans cette section, nous nous concentrons uniquement sur la description du fonctionnement du code, sans en présenter l'intégralité. Pour accéder au code complet, incluant toutes les déclarations et interactions entre les composants, consultez le dépôt GitLab du projet à l'adresse suivante : \url{https://gitlab.com/ulb-polytech/ba2-projects/info/2024-2025/info3/projet-info-ba2-groupe-3}
+
+\vspace{0.25cm} 
+
+En particulier, les codes décrits dans les sections \ref{sect:Code des LIDARs}, \ref{Code-DAC}, \ref{Traitement distances} et \ref{Code de l'affichage sur l'écran} se trouvent dans \texttt{Menu.ino} alors que le code décrit dans la section \ref{sect:Menus d'options} est réparti dans tout le fichier du projet.
+
+ 
+
+\section{Programmation Arduino}\label{sect:Programmation Arduino}
+
+Comme expliqué dans \cite{rochatProgrammationCArduino2016}, la programmation de l'Arduino se fait en C++, couplée à une bibliothèque propre à l'Arduino.  Elle est divisée en plusieurs parties principales. Tout d'abord, on commence par inclure les \textit{librairies} nécessaires afin d'avoir accès aux outils permettant l'utilisation des différents composants. Ces librairies sont incluses grâce à la commande \textit{\#include}. Ensuite, on définit les \textit{constantes}, les \textit{variables globales} et les \textit{objets} utilisés dans le reste du programme.
+Ensuite, la fonction \textit{setup()} est exécutée une seule fois au démarrage ou lors du redémarrage de la carte. Elle sert à configurer les pins de l'Arduino ainsi qu'à initialiser les variables.
+Enfin, nous retrouvons la fonction \textit{loop()} qui constitue le cœur du programme Arduino. Elle s’exécute en boucle indéfiniment, permettant de répéter continuellement les instructions nécessaires au fonctionnement du code.
+
+En plus de cela, il est possible de créer des \textit{fonctions personnalisées} permettant la création de code plus complexe tout en restant organisé. Ces fonctions permettent de regrouper des opérations spécifiques ou répétées, rendant le programme plus lisible.
+
+%\begin{figure}[h!]
+    %\centering
+    %\includegraphics[width=0.5\linewidth]{Pictures/Schéma structure code.pdf}
+   % \caption{Schéma de l'organisation d'un code Arduino}
+    %\label{fig:shéma structure code}
+%\end{figure}
+
+\newpage
+
+%\section{Interface I2C}
+%\label{I2C}
+%Nous avons déjà introduit brièvement le protocole de communication I2C dans l'introduction du chapitre consacré aux équipements (\ref{ch:equipement}), mais nous ajoutons ici des informations plus détaillées liées à son fonctionnement. L’I2C est un protocole synchrone\footnote{Se réfère à deux processus qui se déroulent de manière synchronisée. (Opposition à asynchrone).} multi-maître/multi-esclave, ce qui signifie qu’un même bus peut accueillir plusieurs périphériques esclaves gérés par un ou plusieurs maîtres. Il a été inventé dans les années 80 par la société Philips. 
+%Dans notre projet, l’Arduino agit comme seul maître et envoie des commandes à différents périphériques esclaves tels que les LiDARs, l’écran LCD et le DAC externe.
+
+%Chaque périphérique possède une adresse unique permettant de le différencier des autres composants du bus. Lors d’une transmission, le maître envoie une commande en précisant l’adresse de l’esclave concerné, puis échange des données. Une étape essentielle, qui consiste à changer les adresses I2C pour éviter des conflits entre composant est expliquée à la section \ref{subsect:Initialisation des LiDARs}.
+
+
+\newpage
+\section{Bibliothèques importées}
+Comme mentionné plus haut, il faut en premier lieu importer les différentes bibliothèques pour obtenir les outils, fonctions et classes qui permettent de contrôler et communiquer avec nos composants.
+
+\textit{Wire.h} permet de communiquer avec le bus I2C, \textit{Adafruit\_VL53L0X} donne les outils nécessaires pour manipuler les capteurs LiDAR dans le programme, \textit{LiquidCrystal\_I2C.h} et \textit{MCP4725.h} font de même pour l'écran et le DAC externe respectivement tandis que \textit{Arduino.h} correspond au langage de programmation de l'Arduino qui est le même que celui de la bibliothèque <<classique>> de C++ avec quelques raccourcis utiles. Les librairies relatives aux composants ont été sélectionnées car il s'agit de celles recommandées par les documentations officielles.
+
+\begin{comment}
+    
+
+\begin{lstlisting}[caption={Bibliothèques incluses dans le projet Arduino}, label={lst:bib}]
+#include <Wire.h>
+#include "Adafruit_VL53L0X.h"
+#include <LiquidCrystal_I2C.h>
+#include <MCP4725.h>
+#include <Arduino.h>
+\end{lstlisting}
+\end{comment}
+
+\section{Code relatif aux LiDARs}
+\label{sect:Code des LIDARs}
+Les informations relatives à l'utilisation et à l'implémentation des LiDARs sont tirées de la documentation officielle \cite{AZDelivery_VL53L0X_2024}.
+
+\subsection{Initialisation des LiDARs}
+\label{subsect:Initialisation des LiDARs}
+
+Comme tous les composants de notre prototype, les LiDARs doivent être initiés au début de notre code. Néanmoins, cette étape demande un peu plus d'attention que pour les autres composants car nous devons différencier les 2 LiDARs, qui initialement apparaissent identiques (c.f. \ref{sect:Arduino}).
+
+Initialement, deux instances de la classe Adafruit sont créées, une par LiDAR. Ces objets permettent d’interagir avec les capteurs grâce aux méthodes fournies par la bibliothèque \textit{Adafruit\_VL53L0X}.
+
+Ensuite, les pins 9 et 10 de l'Arduino sont définies comme XSHUT pour les LiDARs droit et gauche, respectivement. Les pins XSHUT permettent de changer l'état d'alimentation des LiDARs entre \textit{HIGH} et \textit{LOW} (ON et OFF). Cela permet d'allumer ou éteindre individuellement les capteurs. Les fonctions pinMode permettent de définir les pins de l'Arduino comme étant des pins de sortie (OUTPUT) permettant le contrôle de l'alimentation des LiDARS.
+
+Par la suite, les alimentations des LiDARs sont coupées à l'aide de \textit{digitalWrite()}, permettant par la suite de pouvoir les configurer indépendamment.
+
+Enfin, l'un après l'autre, les Lidars sont mis sous tension afin de changer leurs adresses I2C.
+Il faut en premier lieu initialiser le LiDAR avec son adresse par défaut \textit{0x29} à l'aide de la fonction \textit{.begin()} et si l'initialisation échoue pour une raison quelconque, le code reste bloqué dans une boucle sans fin, permettant à l'utilisateur de remarquer et de localiser le problème. Si l'initialisation se déroule convenablement, l'adresse est alors changée en \textit{0x30}. Nous utilisons le même procédé pour le deuxième LiDAR, mais cette fois en lui assignant une adresse différente : \textit{0x31}.
+
+
+En suivant ce protocole, tout conflit d’adresse I2C entre les LiDARs est évité, car les deux objets sont assignés à des adresses I2C différentes. Pour finir, une fois l’initialisation terminée, les LiDARs sont prêts à être utilisés pour effectuer des mesures de distance.
+
+
+\begin{comment}
+\begin{lstlisting}[caption={Initialisation des LiDARs}, label={lst:init}]
+Adafruit_VL53L0X lidarDroit = Adafruit_VL53L0X();
+Adafruit_VL53L0X lidarGauche = Adafruit_VL53L0X();
+
+#define XSHUT_DROIT 7  
+#define XSHUT_GAUCHE 8
+
+void setup() {
+  pinMode(XSHUT_DROIT, OUTPUT);
+  pinMode(XSHUT_GAUCHE, OUTPUT);
+
+  digitalWrite(XSHUT_DROIT, LOW);
+  digitalWrite(XSHUT_GAUCHE, LOW);
+  delay(10);
+
+  digitalWrite(XSHUT_DROIT, HIGH);
+  delay(10);
+  if (!lidarDroit.begin(0x29)) {
+    while (1); // lance une boucle while qui se répète à l'infini ce qui a pour                effet de bloquer l'arduino dans cette état
+  }
+  lidarDroit.setAddress(0x30);
+
+  digitalWrite(XSHUT_GAUCHE, HIGH);
+  delay(10);
+  if (!lidarGauche.begin(0x29)) {
+    while (1);
+  }
+  lidarGauche.setAddress(0x31);
+}
+\end{lstlisting}
+\end{comment}
+
+\subsection{Mesure de distance} \label{subsect:Fonction de mesure de distance}
+
+Pour réaliser une mesure avec les VL53L0X, la bibliothèque \textit{Adafruit\_VL53L0X} fournit 2 méthodes principales :
+
+\begin{itemize}
+    \item \textit{RangeMilliMeter} : Renvoie la distance mesurée par le capteur, exprimée en millimètres.
+    \item \textit{RangeStatus} : Renvoie le statut de la mesure. Une valeur de \textit{0} indique une mesure valide, tandis qu’une valeur de \textit{4}, signale que la cible est hors de portée.
+\end{itemize}
+
+Pour simplifier la récupération des distances, une fonction \textit{distance()} a été écrite. Le processus est le suivant : 
+\begin{enumerate}
+\item Instanciation d’un objet \textit{mesure}
+\item Appel de \textit{rangingTest}, qui reçoit deux arguments : le premier (\textit{\&mesure}) sert à stocker les données de distance mesurées, et le second (\textit{false}) indique si l'état du capteur doit être vérifié ou non.
+\item Vérification de la validité de la mesure avec \textit{RangeMilliMeter}. En cas de mesure invalide, une valeur indicative (\(-1\)) est renvoyée pour signaler l'erreur.
+\item Renvoi de la distance corrigée avec un offset. Si la distance corrigée est négative, on retourne zéro. L'offset sert à corriger la distance mesurer car lors de nos test (avec une nous avons remarqué que les LiDARs n'était pas bien calibré et donc que les mesures était décalé. Pour vérifier cela, nous avons positionné les capteurs au début d’un mètre physique de cinq mètres et comparé les valeurs affichées avec les distances réelles. Nous avons observé un écart notable, notamment lorsque l'obstacle était très proche des capteurs. Cet écart indiquait un décalage systématique dans la mesure, ce qui nous a conduits à introduire un offset afin d'améliorer la précision des distances mesurées et affichées.
+\end{enumerate}
+
+Pour récupérer les distances mesurées, il suffit d'appeler la fonction en passant l'objet du LiDAR et l'\textit{offset} en arguments et de la stocker das une variable spécifique pour chaque LiDARs. %La distance mesurée est ensuite stockée dans une variable spécifique comme illustré dans l’extrait de code \ref{lst:dist}.
+\begin{comment}
+    
+
+\begin{lstlisting}[caption={Lignes de code pour obtenir les distances mesurées par les LIDARs}, label={lst:dist}]
+Adafruit_VL53L0X lidarDroit = Adafruit_VL53L0X();
+Adafruit_VL53L0X lidarGauche = Adafruit_VL53L0X();
+
+#define XSHUT_DROIT 7  
+#define XSHUT_GAUCHE 8
+int distanceDroit, distanceGauche;
+#define OFFSET_DROIT 44
+#define OFFSET_GAUCHE 52
+int distance(Adafruit_VL53L0X &lidar, int offset) {
+  VL53L0X_RangingMeasurementData_t mesure;
+  lidar.rangingTest(&mesure, false);
+
+  if (mesure.RangeStatus != 4) {
+    int distCorrigee = mesure.RangeMilliMeter - offset;
+    return distCorrigee > 0 ? distCorrigee : 0;
+  } else {
+    return -1;
+  }
+}
+
+// la fonction setup() ici est similaire a celle de la section precedente
+void setup() {...
+} 
+void loop() {
+    distanceDroit = distance(lidarDroit, OFFSET_DROIT);
+    distanceGauche = distance(lidarGauche, OFFSET_GAUCHE);
+}
+\end{lstlisting}
+\end{comment}
+
+
+\section{Code relatif aux DACs}
+\label{Code-DAC}
+\subsection{DAC interne}
+L'utilisation du DAC interne pour générer une tension de commande continue ne nécessite pas l'importation d'une bibliothèque. Afin de préparer son utilisation, \textit{analogWriteResolution(12)} est appelée dans \textit{setup()}. \textit{analogWriteResolution()} est une fonction qui prend en argument un entier entre 1 et 32 et ajuste en conséquence le nombre de bits sur lesquels l'écriture est encodée. 12 étant la résolution matérielle maximale du DAC interne du microcontrôleur et correspondant à celle du MCP4725, celle-ci a été choisie.
+
+Pour la génération de la tension de commande, c'est la fonction \textit{analogWrite()} qui est utilisée. Celle-ci prend en argument 2 paramètres, le premier étant le numéro de la pin qui va écrire, dans ce cas-ci \textit{A0}, le second étant une valeur comprise entre 0 et 4095 (la résolution d'écriture ayant été définie à 12) qui désigne la tension à écrire, 0 correspondant à la tension minimale et 4095 à la tension maximale. Cette tension est maintenue par le microcontrôleur jusqu'à nouvel ordre.
+
+%Comme mentionné précédemment  \footnote{Voir la section sur l'\emph{\hyperref[ch:Arduino]{Arduino}}}, la bibliothèque \textit{analogWave.h} est incluse dans le code. Pour créer un objet dans cette environnement et donc générer une onde analogique, il faut suivre la structure de la figure \ref{OndeDACInt}, où \textit{analogWave.h} fait référence au type de l'objet créé, \textit{dacInt} au nom de l'objet créé (à définir) et \textit{DAC} à l'adresse du DAC interne.
+
+%\begin{figure}[ht!]
+%\centering
+%\includegraphics[width=80mm]{Pictures/dacInt1.png}
+%\caption{Structure d'un objet dans la bibliothèque \textit{analogWave.h}
+%\label{OndeDACInt}}
+%\end{figure} 
+
+%Cependant, afin de générer le signal souhaité, deux méthodes à appliquer à cet objet ont été choisies. La première, telle qu'affichée à la figure \ref{ondesinus}, permet d'initialiser un signal sinusoïdal où \textit{dacInt} correspond au nom de l'objet crée, \textit{.sine()} à la méthode qui instaure une forme sinusoïdale à l'onde et \textit{freq} à un entier qui définit la fréquence de l'onde (en Hertz). En outre, l'amplitude du signal ainsi crée vaut par défaut 5V. La deuxième méthode, telle qu'affichée à la figure \ref{ondeamp}, a pour but de modifier l'amplitude de l'onde où \textit{dacInt} fait référence au nom de l'objet créé, \textit{amplitude.()} à la méthode qui peut paramétré l'amplitude de l'onde et $0.75$ à un float compris entre 0 et 1 (ici $0.75$) qui attribue le module de l'amplitude de l'onde par rapport à la valeur par défaut (0 étant équvalent à une amplitude nulle et 1 à 5V).
+
+%\begin{figure}[ht!]
+%\centering
+%\caption{Méthode \textit{.sine()} de la bibliothèque \textit{analogWave.h}
+%\label{ondesinus}}
+%\end{figure} 
+
+%\begin{figure}[ht!]
+%\centering
+%\includegraphics[width=80mm]{Pictures/dacInt3.png}
+%\caption{Méthode \textit{amplitude.()} de la bibliothèque \textit{analogWave.h}
+%\label{ondeamp}}
+%\end{figure}
+
+
+\subsection{DAC externe}
+Les bibliothèques \textit{MCP4725.h} et \textit{Wire.h} sont utilisées pour contrôler le MCP4725 par le biais du bus I2C. Pour ce faire, un objet de classe \textit{MCP4725}, dont l'unique attribut est l'adresse du composant, est construit. Cette définition se fait avant celle de la fonction \textit{setup()}. Pour terminer l'initialisation du DAC externe, la méthode \textit{.begin()} est utilisée sur l'objet dans la fonction \textit{setup()}.
+
+Pour définir la valeur de la tension générée, la méthode \textit{.setValue()} est utilisée. Celle-ci prend en paramètre une valeur comprise entre 0 et 4095 qui correspond à une tension à générer comprise entre 0V et 5V, celle-ci restant fixée jusqu'à nouvel ordre. Les similarités de fonctionnement entre la fonction \textit{analogWrite()} et la méthode \textit{.setValue()} simplifient grandement la structure du code.
+%Malheureusement, les signaux de sortie de l'Arduino ne peuvent pas être sinusoïdaux (dû à une limitation matérielle de l'Arduino, les ondes de sortie sont uniquement carrées). Cependant, afin de générer signal souhaité, une méthodoe particulièrement utile a été choisi. La figure \ref{ondesetvalue} représente l'objet informatique décrit accompagné de sa méthode où \textit{dacExt} corresponds au nom de l'objet crée, \textit{.setValue()} à la méthode qui impose la tension à l'onde et \textit{3546} à un entier (ici 3546) qui définit le module de la tension de l'onde (en Volts). Ainsi, la tension du DAC reste fixé à cette valeur jusqu'à nouvelle ordre.
+
+%Pour être plus clair, la méthodologie adoptée ici consiste à couper l’intervalle de valeur 0-5V en 4096 valeurs (0 à 4095), l’idée étant d’approximer la fonction <<sinus>> par des morceaux de valeur constante, comme grossièrement illustré dans la figure \ref{SinusApprox}. Pour ce faire un tableau d’approximation est construit, représenté dans la figure \ref{ApproxTable}. Il suffit finalement d'envoyer chaques morceaux aux DAC pour obtenir un signal sinusoïdal, ce qui est exposé dans la figure \ref{AllapproxSend}.
+
+%\begin{figure}[ht!]
+%\centering
+%\includegraphics[width=100mm]{Pictures/WaveApprox.png}
+%\caption{Approximation de la fonction <<sinus>>
+%\label{SinusApprox}}
+%\end{figure}
+
+%\begin{figure}[ht!]
+%\centering
+%\includegraphics[width=100mm]{Pictures/ApproxTable.png}
+%\caption{Code pour construire la table d'approximation
+%\label{ApproxTable}}
+%\end{figure}
+
+%\begin{figure}[ht!]
+%\centering
+%\includegraphics[width=100mm]{Pictures/AllapproxSend.png}
+%\caption{Code pour envoyer l'approximation de la fonction <<sinus>> au DAC externe
+%\label{AllapproxSend}}
+%\end{figure}
+
+\section{Code de traitement des mesures de distances}
+\label{Traitement distances}
+Le calcul du second paramètre de la fonction \textit{analogWrite()} et de l'argument de la méthode \textit{.setValue()} se fait dans le code à partir des mesures des LiDARs, des limites de mesure et du type d'échelle défini par l'utilisateur. Cette étape est nécessaire pour générer les bonnes tensions de commande à envoyer au synthétiseur.
+
+Trois échelles ont été implémentées : la linéaire, la logarithmique et l'exponentielle.
+
+Le calcul de l'échelle linéaire repose sur la fonction native \textit{map()} de l’environnement Arduino. Cette fonction permet de projeter une valeur d’un premier intervalle vers un second. Elle prend cinq paramètres : la valeur à projeter en premier, suivie des bornes de l’intervalle d’origine, puis des bornes de l’intervalle cible.
+
+Ainsi, pour le traitement des données en échelle linéaire, \textit{map()} est appelée avec la mesure de distance en premier paramètre, les limites des mesures en deuxième et troisième paramètres, et enfin 0 et 4095 comme valeurs cibles. La fonction retourne alors une valeur entière comprise entre 0 et 4095.
+
+Conceptuellement, cette fonction normalise d'abord la mesure de distance en la rapportant à l'intervalle de mesure possible, puis multiplie cette valeur normalisée par la taille du second intervalle avant d'y appliquer le décalage du second intervalle.
+
+L’échelle exponentielle suit le même principe, mais applique d'abord une exponentielle de base 2 aux valeurs. Toutefois, un coefficient d’atténuation est appliqué à ces valeurs avant de calculer l'exponentielle. En effet, les mesures de distance étant des entiers de l'ordre de la centaine, une élévation directe à la puissance de 2 provoquerait un overflow. C'est pourquoi un coefficient d'atténuation a été introduit. Sa valeur a été déterminée après plusieurs tests d'écoute. Un coefficient trop grand présente un risque d’overflow, tandis qu’un coefficient trop petit donnerait un résultat trop proche de l’échelle linéaire. Son implémentation n’a pas été réalisée avec la fonction \textit{map()}, car celle-ci ne prend en charge que des valeurs entières et pourrait introduire des erreurs d’arrondi. Ainsi, le traitement est effectué directement dans le code, sans passer par une fonction.
+
+L'échelle logarithmique a été implémentée en utilisant là encore une normalisation. Pour éviter les erreurs liées au calcul du logarithme de zéro, toutes les valeurs sont augmentées de 1. Ce traitement est indépendant de la base utilisée d’un point de vue mathématique, mais la base 2 a été privilégiée afin d'optimiser le temps de calcul. En effet, l'unité de calcul en virgule flottante (FPU) de l'Arduino est optimisée pour les opérations en base 2, ce qui améliore l'efficacité des calculs.
+%Pour l'instant, seule l'échelle linéaire a été implémentée. Le calcul fait appel à la fonction, \textit{map()}, native à l’environnement Arduino. Elle permet de projeter une valeur, située par rapport à un premier intervalle, sur un autre intervalle. Celle-ci prend 5 paramètres, le premier étant la valeur à projeter, les 2 suivants définissant l'intervalle d'origine, les 2 derniers définissant l'intervalle d'arrivée. Ainsi, lors du traitement de données fait pour l'échelle linéaire,  \textit{map()} est appelé en prenant en premier paramètre la mesure de distance, les 2 paramètres suivants sont les limites de mesures et les 2 derniers sont 0 et 4095. La fonction renvoie ainsi une valeur entière comprise entre 0 et 4095, qui peut directement être prise comme argument par les 2 fonctions.
+
+\section{Code de l'affichage sur l'écran} \label{Code de l'affichage sur l'écran} 
+\begin{comment}
+L'impression du texte est réalisée en utilisant la librairie \textit{LiquidCrystalI2C.h}. Cette dernière est une bibliothèque pour Arduino qui permet de contrôler un écran LCD via l'interface I2C (expliqué à la sections \ref{I2C}. Les écrans LCD classiques nécessitent beaucoup de broches pour être contrôlés, mais grâce à un module I2C (ajouté via un adaptateur), le nombre de broches nécessaires est réduit à seulement deux : SDA (données) et SCL (horloge). Cette bibliothèque propose de nombreuses fonctions, parmi lesquelles les plus importantes que nous utilisons sont : \textit{lcd.init()}, qui initialise la connexion avec l'écran.
+%\textit{lcd.print()}, qui imprime le texte pris en argument sur l'écran.
+\textit{lcd.clear()}, qui efface tout l'écran.
+Tout d'abord, il faut déclarer un objet "lcd" de la classe \textit{LiquidCrystalI2C}, qui prend comme valeur l'adresse I2C de l'écran LCD et les dimensions de l'écran. 
+\begin{lstlisting}[caption={Code qui donne a l'objet lcd l'adresse 12C de l'écran et ses dimensions}, label={lst:dist}]
+LiquidCrystal_I2C lcd(0x27, 20, 4);
+\end{lstlisting}
+Ensuite, en utilisant la fonction \textit{print()} de l'objet lcd, l'Arduino imprime le texte voulu sur l'écran.
+\end{comment}
+L’affichage du texte sur l’écran est réalisé à l’aide de la bibliothèque \textit{LiquidCrystalI2C.h}, conçue pour contrôler un écran LCD via le bus I2C (c.f. \ref{sect:Arduino}).
+
+Parmi les principales fonctions de cette bibliothèque utilisées dans le projet, on trouve :
+\begin{itemize}
+    \item \textit{lcd.init()}  : Initialise la connexion avec l’écran,
+    \item \textit{lcd.print()} : Affiche le texte transmis en argument,
+    \item \textit{lcd.clear()} : Efface l’affichage existant.
+\end{itemize}
+
+Avant d’utiliser ces fonctions, un objet nommé \textit{lcd} doit être déclaré en utilisant la classe \textit{Liquid
+CrystalI2C}, avec pour paramètres l’adresse I2C de l’écran et ses dimensions.
+
+
+Le texte exact imprimé dépend de l'utilisateur car si celui-ci veut changer certains paramètres, alors l'Arduino affiche le menu d'options sur l'écran. Le texte affiché est géré par le code des menus. Par contre, pendant que l'utilisateur joue de la musique, c'est la fréquence de la note ainsi que le volume qui sont affichés sur l’écran. 
+
+
+
+\section{Menus d’options} 
+\label{sect:Menus d'options}
+Plutôt que d’avoir un bouton par option, il nous a semblé plus justifié de créer un menu d’options permettant de dégager l’espace lors de l’utilisation de l’appareil mais aussi de réduire les coûts matériels en les remplaçant par du travail informatique. Dans cette optique plusieurs choix d’organisation des options étaient envisageables. Mais en raison du nombre important d’options que nous voulions implémenter, un choix nous est apparu plus évident que les autres, celui d’un menu déroulant. Une fois notre choix établi nous avons pu trouver un exemple de code créant ce style de menu sur GitHub. Il nous a donc fallu uniquement repasser dessus et le modifier pour y faire apparaître nos options. \newline Le dépôt GitHub contenant le code source est disponible à cette adresse :  
+\href{https://github.com/oscarychen/Digital-Rotary-Encoder-Menu-for-Arduino/tree/master}{https://github.com/oscarychen/Digital-Rotary-Encoder-Menu-for-Arduino/tree/master}
+
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Pictures/Diagramme d'interaction_cropped.pdf}
+    \caption{Schéma représentant l'organisation des menus}
+    \label{fig:schéma Menu}
+\end{figure} 
+
+\subsection{Fonctionnement des menus d’options}
+\label{subsect:Fonctionnement des menus d'options}
+
+La figure \ref{fig:schéma Menu} représente l’organisation de toutes les options disponibles. Nous pouvons voir qu’il y a trois types de cases différentes qui peuvent être sélectionnées en appliquant une pression sur l’encodeur rotatif. Premièrement, les cases rouges (ovales) qui nous font remonter d’un étage via les flèches rouges (pointillées) correspondantes ou bien sortir du menu dans le cas de la case 0. Ensuite, nous avons les cases bleues (parallélogrammes) qui correspondent à des options intermédiaires nous faisant descendre d’un étage via les flèches bleues (continues) associées, il nous est alors possible de nous déplacer horizontalement et de choisir l’une des cases vers lesquelles mènent les flèches bleues (en effectuant une rotation dans un sens horlogique ou anti-horlogique de l’encodeur rotatif). Finalement, les cases mauves (rectangles) correspondent aux options de l’instrument et peuvent nécessiter l’encodage de valeurs particulières avant de nous renvoyer automatiquement vers l’étage supérieur via la flèche rouge correspondante. 
+
+\subsection{Récapitulatif des options} 
+\label{subsect:récapitulatif des options}
+
+Les options citées ci-dessous sont toutes associées à un code, celui-ci étant le code de leur position dans le menu déroulant (c.f. \ref{fig:schéma Menu}).
+
+\begin{itemize}
+
+    \item \textit{Change hands (111)} :  Permet d'inverser les paramètres de la note gérée par chaque main. (Peut être activé et désactivé)
+    \item \textit{1 hand mode (121)} : Permet de passer d'un mode par défaut de jeu à deux mains à un mode de jeu à 1 main qui contrôle la hauteur de la note, le volume étant fixe et géré par l'option volume max. (Peut être activé et désactivé)
+    \item \textit{Linear/log/exp (21)} : Permet de changer l'échelle de hauteur de note et de choisir entre une échelle linéaire, logarithmique ou exponentielle.
+    \item \textit{Right max hight (3111)} : Permet de régler la hauteur maximale à laquelle on souhaite que la main droite puisse être détectée pour produire un son. (Encoder une valeur entre 0 et 200 (cm) en partant de 100 grâce à l'encodeur rotatif)
+    \item \textit{Right min hight (3121)} : Permet de régler la hauteur minimale à laquelle on souhaite que la main droite puisse être détectée pour produire un son. (Encoder une valeur entre 0 et 200 (cm) en partant de 50 grâce à l'encodeur rotatif)
+    \item \textit{Left max hight (3211)} : Permet de régler la hauteur maximale à laquelle on souhaite que la main gauche puisse être détectée pour produire un son. (Encoder une valeur entre 0 et 200 (cm) en partant de 100 grâce à l'encodeur rotatif)
+    \item \textit{Left min hight (3221)} : Permet de régler la hauteur minimale à laquelle on souhaite que la main gauche puisse être détectée pour produire un son. (Encoder une valeur entre 0 et 200 (cm) en partant de 50 grâce à l'encodeur rotatif)
+   \item \textit{Volume max (41)} : Permet de régler le pourcentage de volume maximum de son que produira le synthétiseur. (Encoder une valeur entre 0 et 100)
+\end{itemize}

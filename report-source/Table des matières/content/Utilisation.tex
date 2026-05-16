@@ -1,0 +1,70 @@
+\chapter{Interactions du prototype} \label{ch:interactions_du_prototype}
+
+Après avoir expliqué la nature des composants utilisés dans notre prototype, nous allons à présent développer son utilisation. L'ordre des explications suit le parcours du signal au sein de notre appareil.
+
+Un diagramme d'interaction (c.f. \ref{Diagramme d'interaction}) a été réalisé afin de synthétiser un processus complet de jeu, allant de la détection des mains de l'utilisateur à la production de la note, en passant par la manipulation de menu. Chaque flèche sur le schéma est accompagnée d'une section explicative, et par souci de clarté, le numéro sur la flèche renvoie au numéro de la section.
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=150mm, height = 120mm]{Pictures/DIA Interaction_cropped.pdf}
+\caption{Diagramme d'interaction
+\label{Diagramme d'interaction}}
+\end{figure} 
+
+
+\newpage
+
+Initialement, l'utilisateur voit s'offrir deux possibilités. L'une consiste à jouer directement, l'autre lui permet de choisir au préalable des réglages spécifiques. 
+Commençons par le jeu. 
+
+\section{Interaction Utilisateur-LiDARs }\label{sect:Utilisateur-LiDAR}
+L’interaction entre l’utilisateur et notre instrument s'opère sans contact physique. L'utilisation de capteurs de distance permet d'établir la communication entre l'interprète et l'instrument. Grâce aux LiDARs, la position des mains peut être caractérisée par une distance les séparant des capteurs, pour autant que les mains soient positionnées dans les zones de détection.
+Le prototype a été conçu de manière à pouvoir suivre un mouvement de main relativement rapide, permettant une liberté avancée de création. Plus de détails concernant les optimisations de code permettant les mouvements rapides ou encore la disposition des LiDARs sur notre appareil sont donnés respectivement aux sections \ref{ch:Code} et \ref{ch:Prototype}.
+
+\section{Interaction LiDARs-Arduino } \label{sect:LiDARs-Arduino}
+
+Les informations de distance sont communiquées à l'Arduino sous forme de signal numérique. Plus précisément, la communication se déroule en I2C, facilitant les branchements de nos LiDARs à l'Arduino. (c.f. \ref{arduino}). Ces mesures sont utilisées comme paramètres d’entrée pour déterminer deux caractéristiques sonores de la note à jouer. L'une définit la fréquence de la note, tandis que l'autre définit le volume de celle-ci.
+Le code qui gère les LiDARs et celui traitant les mesures, sont respectivement expliqués aux sections \ref{sect:Code des LIDARs} et \ref{Traitement distances}. 
+
+
+
+\section{Interaction Arduino-DAC} \label{sect:Arduino-DAC}
+Lors du fonctionnement de l'instrument, les informations de fréquence et de volume de la note doivent être manipulées et traduites avant d'être envoyées aux DACs. Comme mentionné à la section \ref{sect:DAC}, deux DACs sont employés, celui intégré à l'Arduino et le MCP4725, qui lui est externe. À ce stade, le signal manipulé est encore exclusivement numérique. La résolution de nos DACs est un paramètre important. Ils ont tous deux une résolution de 12-bits, soit de $2^{12}$ valeurs. 
+A l'aide de fonctions dédiées inhérentes à l'Arduino ou provenant de bibliothèques importées, un changement d'échelle est effectué, divisant les informations de distances en 4096 valeurs avant d'être transférées aux deux DACs (c.f. \ref{Code-DAC}).
+
+\section{Interaction DAC-Synthétiseur} \label{sect:DAC-Synthétiseur}
+Après avoir reçu en entrée un signal numérique, les DACs se chargent de restituer un signal analogique en sortie, directement communiqué au synthétiseur.
+Comme dit à la section \ref{sect: Mono-jack}, la communication se fait à l'aide de câbles Mono-Jack, mais ceux-ci nécessitent l'ajout d'adaptateurs permettant de connecter les câbles aux DACs. 
+Ces adaptateurs sont fixés à l'intérieur de notre boîtier, permettant une installation facile du thérémine, qui pourra donc être branchée ou débranchée rapidement. Nous expliquons plus en détail la méthode de fixation de ces adaptateurs à notre boîtier à la section \ref{sect:Boîtier}.
+\begin{comment}
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=65mm]{Pictures/monojack.pdf}
+\caption{Adaptateurs Mono-Jack permettant la communication avec le synthétiseur
+\label{pict:mono-Jack}}
+\end{figure} 
+\end{comment}
+
+\section{Interaction Arduino-écran} \label{sect:Arduino-Ecran}
+La gestion de l'affichage arrive en fin de boucle, après l'envoi des signaux au synthétiseur, et ce pour une bonne raison. Du texte, décrivant les informations de fréquence et de volume, doit être projeté en temps réel sur notre écran LCD tant que l'utilisateur joue. Cette étape prend inévitablement du temps de calcul et d'exécution dû au traitement de l'Arduino et à la communication I2C, limitant la vitesse de transmission. Bien que les deux aspects, que sont la création de son et l'affichage de la note, doivent tous deux être "instantanés", la minimisation de la latence sonore a été jugée plus importante que celle de l'affichage.
+
+D'autres informations doivent pouvoir être affichées sur l'écran. En effet, tout en haut du diagramme, nous observons que l'utilisateur possède initialement deux choix, le jeu, ou la paramétrisation de l'instrument via un menu d'options.
+Dans ce second cas, l'écran doit être capable d'afficher les différentes options composant les menus. 
+
+Les codes relatifs à l'affichage et au menu sont expliqués respectivement aux sections \ref{Code de l'affichage sur l'écran} et \ref{sect:Menus d'options}
+
+\section{Interaction Utilisateur-Encodeur Rotatif} \label{sect:Utilisateur-Boutons}
+Pour permettre à l’utilisateur de pouvoir changer un paramètre, il doit pouvoir se déplacer dans les menus d'options tout en pouvant sélectionner et encoder des informations quelconques.
+L'utilisation d'un encodeur rotatif a déjà été motivée brièvement dans le précédent chapitre (c.f. \ref{sect:Encodeur rotatif}).
+Une des principales raisons du choix de l'encodeur était d'optimiser au maximum l'interface analogique, d'une part pour simplifier l'utilisation et la paramétrisation de notre appareil, et d'autre part pour alléger le design et faciliter les branchements.
+Néanmoins, un inconvénient peut être trouvé dans ce système. Il est nécessaire de passer par les menus d'option pour changer les paramètres, y compris ceux dits "importants" (comme le volume par exemple).
+
+
+
+Plus de détails concernant le code du menu sont disponibles à la section et à la structure du menu sont disponibles respectivement aux sections \ref{subsect:Fonctionnement des menus d'options} et \ref{subsect:récapitulatif des options}
+ 
+
+\section{Interactions Arduino-Encodeur Rotatif} \label{sect:Arduino-Boutons}
+Inévitablement, la dernière étape venant fermer le cycle, est la gestion des données encodées par l'utilisateur à l'aide de l'encodeur rotatif.
+Comme précédemment expliqué (c.f. \ref{sect:Encodeur rotatif}), l'Arduino se charge de constamment analyser les positions des boutons, et en fonction des sélections effectuées par l'utilisateur, divers paramètres vont devoir être appliqués. Les différents paramètres accessibles via les menus d'options sont expliqués à la section \ref{sect:Menus d'options}. La lecture du statut de l'encodeur doit être efficace pour éviter un problème de rebond, qui nuirait à l'expérience utilisateur. Notre installation permet une manipulation rapide et fluide sans rencontrer ce genre de problème.

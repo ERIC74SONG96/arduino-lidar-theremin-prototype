@@ -1,0 +1,139 @@
+\chapter{Étude du prototype} \label{ch:Prototype}
+
+Le prototype physique de notre instrument représente l’aboutissement de notre projet. Cependant, bien que sa conception finale soit un élément essentiel, d’autres aspects ont nécessité notre attention bien avant d’envisager la fabrication d’un boîtier solide, ergonomique et esthétiquement abouti.
+
+Dès les premières phases du projet, la priorité a été donnée au développement fonctionnel de l’instrument. Une exception notable à cette approche est la conception du circuit électrique : les connexions entre les différents composants et l’Arduino ont dû être étudiées très tôt afin de rendre l’appareil opérationnel et permettre les premiers tests logiciels.
+
+Une fois les branchements de base établis, le prototype n’a plus subi d’évolutions majeures jusqu’à ce que le développement logiciel soit suffisamment avancé. Ce n’est qu’à partir de ce moment que nous avons entrepris la transition d’un circuit prototype vers un circuit final, et d’une encapsulation temporaire vers un boîtier définitif. Cette étape a constitué une partie importante des dernières semaines du projet.
+
+Nous allons maintenant détailler l’évolution progressive du prototype, en commençant par la conception du circuit électrique et des connexions.
+
+
+
+\section{Connexions}\label{sect:connexions}
+
+\subsection{prototypage}\label{subsect:prototypage}
+
+
+Le microcontrôleur Arduino constitue l’unité centrale de traitement. Il joue un rôle fondamental, à la fois en tant que cœur et cerveau de l’instrument. Non seulement il alimente tous les composants, mais il exécute également le code permettant le bon fonctionnement de l’appareil. Tous les modules sont connectés à l’Arduino, bien que selon des protocoles de communication différents, adaptés aux besoins de chaque composant.
+
+L’ensemble des composants est alimenté via la broche 5V de l’Arduino. À l’aide d’un breadboard, cette tension est distribuée à chaque module via leur broche VCC. La même méthodologie est appliquée pour la masse (GND), garantissant ainsi une alimentation stable et sécurisée.
+
+L’Arduino lui-même est alimenté via son port USB-C, qui doit être connecté à une source de tension externe.
+
+L’écran LCD, les LiDARs et le DAC externe utilisent le protocole de communication I2C 
+Les LiDARs possèdent une broche supplémentaire, XSHUT, permettant de gérer leur activation/désactivation par logiciel.
+Tous les SDA et SCL des composants sont raccordés aux broches SDA et SCL de l’Arduino, via la breadboard, assurant une communication centralisée.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=120mm]{Pictures/Schéma électrique[1].pdf} 
+\label{Pictures/Diagramme connexion}
+\caption{Schéma représentant les connexions entre les différents composants réalisé sur Fritzing
+\label{fig:connexions}}
+\end{figure} 
+
+L’encodeur rotatif, servant d’interface utilisateur, dispose de cinq broches :
+\begin{itemize}
+    \item VCC et GND pour l’alimentation.
+    \item CLK (Clock) et DT (Data) pour détecter la rotation du bouton.
+    \item SW (Switch) pour détecter une pression sur le bouton.
+\end{itemize}
+Ces broches sont reliées à trois entrées numériques de l’Arduino, permettant d’interpréter les commandes de l’utilisateur.
+
+La transmission du signal audio se fait par deux sorties analogiques :
+
+La première est générée par le DAC interne de l’Arduino (broche A0).
+La seconde est issue du DAC externe (MCP4725), par sa pin VOUT.
+Ces signaux sont transmis au synthétiseur via des adaptateurs mono-Jack. Ils nécessitent seulement 2 pins de connexion :
+\begin{itemize}
+    \item Une broche est reliée à la masse (GND).
+    \item L’autre est reliée au VOUT du DAC externe ou à la broche A0 de l’Arduino.
+\end{itemize}
+
+Les adaptateurs mono-Jack sont fixés dans le boîtier, garantissant une connexion stable tout en limitant le mouvement des câbles (voir figure \ref{pict:mono-Jack}).
+
+\subsection{version finale} 
+\label{subsect:version finale}
+Afin de transformer notre prototype en un produit plus abouti, il a été nécessaire d’adapter le circuit pour faciliter son intégration dans le boîtier, tout en garantissant la robustesse et la fiabilité des connexions.
+
+La breadboard, bien que parfaitement adaptée à la phase de développement, présente plusieurs inconvénients pour un usage final.
+Premièrement, les connexions ne sont pas permanentes, ce qui peut entraîner des déconnexions accidentelles.
+Deuxièmement, elle occupe un espace relativement important, ce qui compromet l’optimisation de l’agencement interne du boîtier.
+L’option idéale aurait été de concevoir un circuit imprimé personnalisé (PCB), offrant une solution compacte et optimisée. Cependant, cette approche aurait nécessité une fabrication sur mesure, résultant à l'augmentation du temps et de la complexité du projet.
+
+Nous avons donc opté pour une solution intermédiaire en utilisant une protoboard, un circuit imprimé générique permettant de souder directement les connexions pour une fixation durable.
+
+Le choix du protoboard en ligne s’est imposé, car cette disposition minimise le travail de brasure, contrairement à d’autres alternatives nécessitant davantage de connexions manuelles. De plus, nous avons découpé la protoboard afin d’optimiser son intégration dans le boîtier. Bien que l’espace disponible soit suffisant pour accueillir une carte plus grande, cette optimisation nous a permis de réduire l’encombrement tout en conservant un circuit facile à manipuler. 
+
+\section{Boîtier} \label{sect:Boîtier}
+
+Les dernières semaines du projet ont été consacrées à la conception et à la fabrication du boîtier de l’instrument. Ce travail s’est déroulé en plusieurs étapes, allant de la réflexion sur la structure et l’organisation interne du boîtier, jusqu’à la modélisation et l’impression 3D des différentes pièces. L’objectif était d’obtenir une encapsulation à la fois fonctionnelle, robuste et adaptée aux contraintes de notre prototype.
+
+Au cours de l’évolution du projet, plusieurs modèles ont été envisagés avant d’être écartés. 
+Par exemple, notre première conception graphique était constituée d'un corps accueillant les composants principaux et l'interface analogique, alors que les LiDARs, quant à eux, étaient disposés sur deux bras permettant une modulation de l'écartement les séparant. 
+À mi-parcours, nous avions conçu une deuxième version associant impression 3D et découpe laser, combinant plastique et bois. Cette approche avait été pensée pour offrir un accès facile aux composants en cas de maintenance. Cependant, après une analyse approfondie, ce modèle s’est révélé trop complexe à mettre en œuvre, nécessitant de nombreux ajustements et tests supplémentaires. Le temps requis pour assurer un assemblage solide et ergonomique risquait de ralentir l’avancement du projet. Face à ces contraintes, il a été décidé d’opter pour une solution plus simple et modulable, tout en garantissant une fixation efficace des différents éléments.
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\linewidth, height=6cm]{Pictures/premier-design}
+        \caption{Première conception graphique}
+        \label{fig:}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\linewidth, height=6cm]{Pictures/Image boitier 2.png}
+        \caption{Deuxième conception graphique}
+        \label{fig:}
+    \end{subfigure}
+    \caption{Aperçu de l'évolution du design au cours du projet}
+    \label{fig:image2}
+\end{figure}
+
+Le choix s’est porté sur un système de plaques internes qui viennent s’insérer dans des glissières. Cette conception permet d’intégrer les composants sans devoir les fixer directement sur la structure principale, facilitant ainsi les modifications et les ajustements. La plaque supérieure supporte l’écran et les capteurs LiDAR, tandis que la plaque inférieure accueille l’Arduino, la protoboard et le DAC externe. Les câbles reliant les différents modules passent entre ces deux niveaux sans être contraints par la structure, garantissant une organisation propre et une meilleure accessibilité. Afin de permettre une intervention rapide en cas de nécessité, un système de porte a été modélisé et imprimé en 3D, offrant un accès direct aux éléments internes. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Table des matières/content/Image Boite actuelle 2.png}
+    \caption{Conception finale du boîtier. Dim : 10.5cm x 11cm x 27.5cm}
+    \label{fig:enter-label}
+\end{figure}
+
+L’impression du boîtier a nécessité plusieurs sessions, car sa taille dépassait les capacités de notre imprimante 3D. La structure a donc été divisée en plusieurs parties, qui devront être assemblées après impression. Un travail de ponçage et de collage a été nécessaire pour permettre de joindre les 2 morceaux en garantissant une bonne solidité de l’ensemble. Les plans des différentes pièces sont disponibles aux annexes (\ref{écranpl}), (\ref{boite bas}), et (\ref{écran pl}). Les fichiers STL du prototype sont disponibles sur le dépôt gitlab du projet dans une branche dédiée (lien du dépôt au chapitre \ref{ch:Code})
+
+
+
+
+
+\section{Choix des matériaux}
+
+La conception du boîtier nécessitait une sélection rigoureuse des matériaux afin de répondre aux exigences de solidité, d’esthétique et de facilité d’usinage, tout en prenant en compte l’impact environnemental. Trois options principales ont été envisagées : le MDF, le plexiglas et le PLA.
+
+Le plexiglas a rapidement été écarté. Bien qu’il offre une bonne rigidité en plus de sa transparence, il présente plusieurs inconvénients. Son usinage est plus complexe et son coût est relativement élevé par rapport aux autres alternatives, ce qui le rendait moins intéressant pour notre projet.\\
+
+Le MDF, un matériau composite à base de fibres de bois et de résine, a retenu notre attention en raison de sa facilité de découpe et d’assemblage. Il permet une grande précision dans les découpes laser et permet de réaliser de grandes pièces composées d'une unique planche, garantissant une certaine solidité. Le MDF est un matériau issu du recyclage de déchets de bois, de plus, lors de sa fabrication, le MDF capte du carbone. Toutefois, il est actuellement très difficile, voire impossible, à recycler en fin de vie en raison des colles et résines qui le composent, et le carbone capté est donc relâché lors de sa dégradation. Son principal atout environnemental réside dans sa biodégradabilité, contrairement aux plastiques traditionnels.(\cite{rivela_life_2007})\\
+
+Le PLA, quant à lui, s’est imposé comme une alternative intéressante, pour les pièces nécessitant une impression 3D. Ce polymère thermoplastique présente l’avantage d’être relativement rigide tout en restant facile à imprimer. Il permet la fabrication de pièces complexes avec une bonne précision en plus d'être très léger. Toutefois, son comportement mécanique reste moins fiable que celui du MDF pour des surfaces larges. D’un point de vue environnemental, le PLA est biodégradable sous les normes ISO 14855 ou EN 13432, qui se réfère à un compost industriel \footnote{les produits doivent se désintégrer (fragments de maximum de 2 mm) au bout de 12 semaines et avoir une biodégradation (matériau transformé en CO2 et eau) d’au moins 90 \% au bout de 6 mois. (\cite{penuAcideNodate})}.
+La recyclabilité du PLA est peu voire inexistante, et ce principalement à cause du faible volume de déchets de type PLA, qui n'encourage donc pas les filières de recyclage à investir dans du matériel adapté. Malgré cela, quelques avancées voient le jour, dont l'une qui permettrait de rendre le PLA biodégradable en condition de compostage domestique (à l'aide d'enzymes)\footnote{développé en 2021, la première enzyme encapsulée Carbios Active® développée par Carbiolice.}.\\
+
+Finalement, le choix des matériaux s’est porté sur une combinaison de MDF pour les parois principales et de PLA pour les supports internes et certaines pièces nécessitant un design plus complexe. Ce compromis permettait d’exploiter les avantages de chaque matériau tout en limitant les contraintes techniques, économiques et écologiques du projet.
+
+
+\section{Budget total du prototype}
+
+Le budget total alloué au prototype est de maximum 100 euros. À l'exception de l'Arduino et du synthétiseur, nous avons acheté tous les autres équipements. 
+%Pour tenir compte de cette condition, nous avons utilisé \textit{Tricount}. C'est une application mobile qui permet de faire l'inventaire des dépenses au sein d'un groupe. \\
+nous nous sommes aidés d'une application mobile spécialisée dans la comptabilité des dépenses, plus spécialement celle de groupe (\textit{Tricount}). En plus de surveiller le total de nos dépenses, cela permet de répartir équitablement les frais entre tous les membres de notre équipe.
+
+Le budget final de 161,54 euros détaillé dans le tableau \ref{prix} représente  l'ensemble des achats d'appareils et de dispositifs, chacun étant associé à son prix, au cours de la conception du prototype. Voici l'explication : D'une part, les kits (ou packs) de boutons, d'un encodeur rotatif et d'un potentiomètre ensemble augmentent par définition le budget. Nous avons fait ce choix car nous voulions être sûrs de pouvoir modifier le boîtier du prototype au cas où une éventuelle décision implique le changement de ce boîtier. D'autre part, nous avons acheté 3 DACs et 2 LiDARs au cours de notre projet à cause des soucis techniques ,certains DACs étaient défectueux (probablement dû à une surchauffe à la suite de plusieurs alimentations consécutives) et le premier capteur LiDAR n'était pas adapté à nos besoins (voir \ref{tableau_LiDAR} pour plus de détails). Heureusement, nous avons été remboursés. Ainsi, comme représenté sur la figure \ref{prix}.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=140mm]{Pictures/tableaux/tableau_prix.pdf}
+\caption{Tableau des prix des appareils et dispositifs achetés Pour la conception du prototype
+\label{prix}}
+\end{figure} 
+

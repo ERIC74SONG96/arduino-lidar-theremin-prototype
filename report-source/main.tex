@@ -1,0 +1,64 @@
+\documentclass[hidelinks]{ULBreport}
+\sceau{Pictures/sceauULB.jpg}
+\usepackage{comment}
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{listings}
+\usepackage{xcolor}
+
+
+
+% Adapter le texte des légendes pour les blocs de code en français
+\renewcommand{\lstlistingname}{Extrait de code} % Remplace "Listing" par "Extrait de code"
+\renewcommand{\lstlistlistingname}{Liste des extraits de code} % Pour la table des matières, si utilisée
+
+% Configuration générale des blocs de code
+\lstset{
+    language=C++,               
+    basicstyle=\ttfamily\footnotesize, 
+    keywordstyle=\color{brown}, 
+    stringstyle=\color{black},   
+    commentstyle=\color{gray},  
+    identifierstyle=\color{black}, 
+    frame=none,                 
+    captionpos=b,               
+    showstringspaces=false,     
+    tabsize=4,                  
+    numbers=left,               
+    numberstyle=\tiny\color{black}, 
+    morekeywords={#include},    
+    extendedchars=true, % Active les caractères étendus
+    inputencoding=utf8, % Spécifie l'encodage UTF-8
+    literate=%
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ù}{{\`u}}1 {ç}{{\c{c}}}1
+}
+
+
+\input{common/packages} 
+
+
+
+\begin{document}
+
+\titleULB{
+	title={Rapport de projet :\\ Conception d'un Thérémine},
+	course={TRAN-H201 : Projet multidisciplinaire II et gestion de projet},
+	author={\textit{Auteurs} \\ ABDELLAOUI Sajid \\ ADIYA Chinzorig \\ BALLOUT Rayan \\ DELGADO VANHALSBERGHE Kiran \\ DORZÉE Nicolas \\ GJYLA Alen \\ TCHUISSEU Gedeon \\}\\,
+	teacher = {\textit{Tuteurs} \\ Julien BAUDRU \\ Brice PETIT }\\,
+	date = {2024 - 2025},
+    logo = {Pictures/logo-polytech.jpg}
+    }
+
+\input{Table des matières/content/chapters}
+
+%Bibliography
+\bibliographystyle{acm}
+
+\nocite{*}
+
+\printbibliography
+
+
+\end{document}
+
